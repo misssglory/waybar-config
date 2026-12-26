@@ -13,7 +13,9 @@ The screen color-temperature module sits directly after the brightness module; t
 | Color temperature middle-click | Reset to 6500 K |
 | Volume | Scroll up/down: 1% |
 
-The color-temperature module expects the existing Home Manager `wlsunset-temperature` helper to be on Waybar's PATH. It calls `get`, `cooler`, `warmer`, and `reset`, so it shares the persisted value and service with the Hyprland shortcuts. It does not launch a second wlsunset process.
+The color-temperature module expects the Home Manager `wlsunset-temperature` compatibility helper on Waybar's PATH. With the companion nixos-dotfiles change, it uses persistent state and a single running hyprsunset daemon via IPC (the command name is unchanged). Reset uses the compositor's identity transform rather than restarting a gamma client.
+
+Both scroll fields route through `waybar-display-scroll` when available. It claims a gesture for the first field for 350 ms, drops overlapping events rather than queuing restarts, and leaves hardware backlight independent from color temperature. A smooth-scroll threshold of 2.0 and a visible hover target help discrete wheel/touchpad behavior. Older installations fall back to direct brightnessctl and the existing temperature helper, without the cross-field guard.
 
 The display is refreshed after Waybar scroll/click events and polled every five seconds so keyboard changes are reflected too. The module is hidden if the helper is not installed. Check the helper with:
 
@@ -29,7 +31,13 @@ systemctl --user import-environment PATH
 systemctl --user restart waybar.service
 ```
 
-Memory displays available RAM and used/total swap, in GiB. Hover to see complete RAM and swap usage, including available swap. When swap is disabled, the swap total is zero.
+Memory displays available RAM and available swap in GiB (no used/total split). Hover for full usage details. Disk is shown without a decorative icon; CPU and screen temperatures retain their units but no decorative icons. Battery percentages are shown as bare numbers, with charge-dependent normal and charging glyphs.
+
+## Keyboard and time
+
+The Hyprland language module listens to layout changes and shows EN/RU for the existing Alt+Shift shortcut. If multiple keyboards conflict, use the main keyboard name from `hyprctl devices` as `keyboard-name` in the language module.
+
+Caps Lock is dim when unlocked and highlighted when locked. The keyboard-state module listens to both keycode 29 (physical Left Ctrl, which becomes Caps Lock under `ctrl:swapcaps`) and keycode 58 (normal physical Caps). It requires read access to the appropriate input device; the existing NixOS configuration already includes the input group. If the automatic device selection is incorrect, set `device-path` to the actual keyboard (look in `/dev/input/by-path/` for an event-kbd link). With the swapcaps mapping, press physical Left Ctrl to toggle Caps Lock, not physical Caps Lock. The bar's local clock includes an abbreviated weekday.
 
 ## Font
 
@@ -39,7 +47,7 @@ Use Nerd Fonts v3. On NixOS the font can be installed system-wide:
 fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
 ```
 
-If the font is already installed this is unnecessary. Verify with `fc-match "JetBrainsMono Nerd Font"`. The battery and persistent-storage icons use Material Design glyphs included in Nerd Fonts v3 rather than emoji or legacy Font Awesome battery glyphs.
+If the font is already installed this is unnecessary. Verify with `fc-match "JetBrainsMono Nerd Font"`. The battery icons use Material Design glyphs included in Nerd Fonts v3, including separate capacity-dependent charging icons.
 
 ## Black glass
 
@@ -60,17 +68,15 @@ Check the actual layer namespace with `hyprctl layers`, ensure compositor blur i
 
 ## NixOS / Home Manager deployment
 
-If Home Manager fetches this repository with `pkgs.fetchFromGitHub`, the installed config is pinned. After merging a change, select the desired commit on main and recompute its unpacked hash (do not reuse the previous hash):
+The companion nixos-dotfiles change declares this repository as a non-flake input called `waybar-config`. It is still pinned reproducibly in `flake.lock`, without a manual revision or SHA-256 in `home.nix`.
+
+After both PRs are merged, in the nixos-dotfiles checkout run:
 
 ```sh
-rev=$(git ls-remote https://github.com/misssglory/waybar-config.git refs/heads/main | cut -f1)
-printf 'rev: %s\n' "$rev"
-nix-prefetch-url --unpack "https://github.com/misssglory/waybar-config/archive/$rev.tar.gz"
-```
-
-Set `rev` to the printed commit and `sha256` to the returned hash in the existing Home Manager `fetchFromGitHub` block. Then rebuild or activate Home Manager and restart the bar:
-
-```sh
+nix flake update waybar-config
+sudo nixos-rebuild switch --flake .#nixos-btw
 systemctl --user restart waybar.service
 journalctl --user -u waybar.service -b -n 50 --no-pager
 ```
+
+Commit the updated `flake.lock` if desired. If migrating an older configuration that still uses fetchFromGitHub, update its pin or apply the dotfiles changes first.
