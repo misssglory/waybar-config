@@ -9,7 +9,7 @@
     //"modules-center": ["dwl/tags", "dwl/window"],
     "modules-left": [],
     "modules-center": [],
-    "modules-right": ["mpd", "idle_inhibitor", "pulseaudio", "network", "cpu", "memory", "temperature", "backlight", "custom/color-temperature", "keyboard-state", "battery", "battery#bat2", "clock#local", "clock#utc", "disk", "tray"],
+    "modules-right": ["mpd", "idle_inhibitor", "pulseaudio", "network", "cpu", "memory", "temperature", "backlight", "custom/color-temperature", "hyprland/language", "keyboard-state", "battery", "battery#bat2", "clock#local", "clock#utc", "disk", "tray"],
     // Modules configuration
     // "sway/workspaces": {
     //     "disable-scroll": true,
@@ -30,11 +30,19 @@
     "keyboard-state": {
         "numlock": false,
         "capslock": true,
-        "format": "{name} {icon}",
+        // ctrl:swapcaps maps physical left Ctrl (29) to logical Caps Lock.
+        // Also listen to the normal Caps Lock key (58) for external keyboards.
+        "binding-keys": [29, 58],
+        "format": "{icon}",
         "format-icons": {
-            "locked": "",
-            "unlocked": ""
+            "locked": "CAPS",
+            "unlocked": "caps"
         }
+    },
+    "hyprland/language": {
+        "format": "{shortDescription}",
+        "format-en": "EN",
+        "format-ru": "RU"
     },
     "dwl/tags": {
       "num-tags": 9,
@@ -93,7 +101,7 @@
     "disk": {
         "interval": 30,
         "path": "/",
-        "format": "{free} 󰋊", // Available space on persistent storage
+        "format": "{free}", // Available space on persistent storage
         "tooltip-format": "{used} used out of {total} on {path} ({percentage_used}%)"
     },
     "tray": {
@@ -108,7 +116,7 @@
     // },
     "clock#local": {
       "interval": 1,
-      "format": "{:%Y %m %d %H:%M:%S %Z}",
+      "format": "{:%Y %m %d %a %H:%M:%S %Z}",
      // "tooltip-format": "{:%A, %d %B %Y %H:%M:%S}",
       "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
       "tooltip": true
@@ -126,21 +134,23 @@
     },
     "memory": {
         "interval": 3,
-        // Available RAM, then used/total swap (GiB).
-        "format": "{avail:0.1f}G 󰍛  {swapUsed:0.1f}/{swapTotal:0.1f}G 󰓡",
+        // Available RAM and available swap (GiB).
+        "format": "{avail:0.1f}G 󰍛  {swapAvail:0.1f}G 󰓡",
         "tooltip-format": "RAM: {avail:0.2f} GiB available / {total:0.2f} GiB total\nRAM used: {used:0.2f} GiB ({percentage}%)\nSwap used: {swapUsed:0.2f} / {swapTotal:0.2f} GiB\nSwap available: {swapAvail:0.2f} GiB"
     },
     "temperature": {
         // "thermal-zone": 2,
         // "hwmon-path": "/sys/class/hwmon/hwmon2/temp1_input",
         "critical-threshold": 80,
-        // "format-critical": "{temperatureC}°C {icon}",
-        "format": "{temperatureC}°C {icon}",
-        "format-icons": ["", "", ""]
+        "format": "{temperatureC}°C"
     },
     "backlight": {
         // "device": "acpi_video1",
-        "scroll-step": 1,
+        // Explicit event handlers override Waybar's built-in brightness adjustment.
+        // The shared controller prevents a single touchpad gesture hitting both controls.
+        "on-scroll-up": "if command -v waybar-display-scroll >/dev/null 2>&1; then waybar-display-scroll brightness up; else brightnessctl -c backlight -n1 set 1%+; fi",
+        "on-scroll-down": "if command -v waybar-display-scroll >/dev/null 2>&1; then waybar-display-scroll brightness down; else brightnessctl -c backlight -n1 set 1%-; fi",
+        "smooth-scrolling-threshold": 2.0,
         "format": "{percent}% {icon}",
         "format-icons": ["", "", "", "", "", "", "", "", ""]
     },
@@ -150,12 +160,12 @@
         "exec": "wlsunset-temperature get",
         "exec-if": "command -v wlsunset-temperature >/dev/null 2>&1",
         "interval": 5,
-        "format": "{} K 󰖚",
-        "on-scroll-up": "wlsunset-temperature cooler",
-        "on-scroll-down": "wlsunset-temperature warmer",
+        "format": "{}K",
+        "on-scroll-up": "if command -v waybar-display-scroll >/dev/null 2>&1; then waybar-display-scroll temperature up; else wlsunset-temperature cooler; fi",
+        "on-scroll-down": "if command -v waybar-display-scroll >/dev/null 2>&1; then waybar-display-scroll temperature down; else wlsunset-temperature warmer; fi",
         "on-click-middle": "wlsunset-temperature reset",
         "exec-on-event": true,
-        "smooth-scrolling-threshold": 1.0,
+        "smooth-scrolling-threshold": 2.0,
         "tooltip-format": "Color temperature: {} K\nScroll up: +100 K (cooler)\nScroll down: -100 K (warmer)\nMiddle-click: reset to 6500 K"
     },
     // Nerd Fonts v3 Material Design battery glyphs: empty to full.
@@ -164,12 +174,15 @@
             "warning": 30,
             "critical": 15
         },
-        "format": "{capacity}% {icon}",
-        "format-charging": "{capacity}% 󰂄",
-        "format-plugged": "{capacity}% 󰚥",
-        "format-full": "{capacity}% 󰁹",
+        "format": "{capacity} {icon}",
+        "format-charging": "{capacity} {icon}",
+        "format-plugged": "{capacity} {icon}",
+        "format-full": "{capacity} {icon}",
         "format-alt": "{time} {icon}",
-        "format-icons": ["󰂎","󰁺","󰁻","󰁼","󰁽","󰁾","󰁿","󰂀","󰂁","󰂂","󰁹"]
+        "format-icons": {
+            "default": ["󰂎","󰁺","󰁻","󰁼","󰁽","󰁾","󰁿","󰂀","󰂁","󰂂","󰁹"],
+            "charging": ["󰢟","󰢜","󰂆","󰂇","󰂈","󰢝","󰂉","󰢞","󰂊","󰂋","󰂅"]
+        }
     },
     "battery#bat2": {
         "bat": "BAT2",
@@ -177,12 +190,15 @@
             "warning": 30,
             "critical": 15
         },
-        "format": "{capacity}% {icon}",
-        "format-charging": "{capacity}% 󰂄",
-        "format-plugged": "{capacity}% 󰚥",
-        "format-full": "{capacity}% 󰁹",
+        "format": "{capacity} {icon}",
+        "format-charging": "{capacity} {icon}",
+        "format-plugged": "{capacity} {icon}",
+        "format-full": "{capacity} {icon}",
         "format-alt": "{time} {icon}",
-        "format-icons": ["󰂎","󰁺","󰁻","󰁼","󰁽","󰁾","󰁿","󰂀","󰂁","󰂂","󰁹"]
+        "format-icons": {
+            "default": ["󰂎","󰁺","󰁻","󰁼","󰁽","󰁾","󰁿","󰂀","󰂁","󰂂","󰁹"],
+            "charging": ["󰢟","󰢜","󰂆","󰂇","󰂈","󰢝","󰂉","󰢞","󰂊","󰂋","󰂅"]
+        }
     },
     "network": {
         // "interface": "wlp2*", // (Optional) To force the use of this interface
