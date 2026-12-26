@@ -1,38 +1,18 @@
 * {
-    /* `otf-font-awesome` is required to be installed for icons */
-    font-family: "JetBrainsMono Nerd Font", FontAwesome, Roboto, Helvetica, Arial, sans-serif;
+    /* Nerd Fonts v3 includes the Material Design battery and storage glyphs. */
+    font-family: "JetBrainsMono Nerd Font", "JetBrainsMono Nerd Font Mono", "Symbols Nerd Font Mono", FontAwesome, Roboto, Helvetica, Arial, sans-serif;
     font-size: 18px;
 }
 
+/* One translucent surface, with fully opaque text and icons. */
 window#waybar {
-    /* background-color: rgba(43, 48, 59, 0.5); */
-  background-color: transparent;
-    border-bottom: 3px solid rgba(100, 114, 125, 0.5);
-    color: #444444;
-    transition-property: background-color;
-    transition-duration: .5s;
+    background-color: rgba(0, 0, 0, 0.58);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cdd6f4;
 }
 
 window#waybar.hidden {
     opacity: 0.2;
-}
-
-/*
-window#waybar.empty {
-    background-color: transparent;
-}
-window#waybar.solo {
-    background-color: #FFFFFF;
-}
-*/
-
-window#waybar.termite {
-    background-color: #3F3F3F;
-}
-
-window#waybar.chromium {
-    background-color: #000000;
-    border: none;
 }
 
 button {
@@ -80,6 +60,7 @@ button:hover {
 #disk,
 #temperature,
 #backlight,
+#custom-color-temperature,
 #network,
 #pulseaudio,
 #wireplumber,
@@ -90,6 +71,7 @@ button:hover {
 #scratchpad,
 #mpd {
     padding: 0 10px;
+    background-color: transparent;
     color: #ffffff;
 }
 
@@ -120,36 +102,22 @@ button:hover {
 /* } */
 
 #battery.charging, #battery.plugged {
-    color: #26A65B;
-    /* background-color: #26A65B; */
+    color: #a6e3a1;
 }
 
-@keyframes blink {
-    to {
-        background-color: #ffffff;
-        color: #000000;
-    }
+#battery.warning:not(.charging):not(.plugged) {
+    color: #fab387;
 }
 
-#battery.critical:not(.charging) {
-    background-color: #f53c3c;
-    color: #ffffff;
-    animation-name: blink;
-    animation-duration: 0.5s;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
+#battery.critical:not(.charging):not(.plugged) {
+    color: #f38ba8;
+    font-weight: bold;
 }
 
 label:focus {
-    background-color: #000000;
+    background-color: rgba(255, 255, 255, 0.10);
 }
 
-
-#waybar {
-  background: transparent;
-  color: #cdd6f4;
-}
 
 #clock,
 #cpu,
@@ -189,11 +157,17 @@ label:focus {
 /* } */
 
 #disk {
-    color: #964B00;
+    color: #e5b98b;
 }
 
 #backlight {
     color: #90b1b1;
+    padding: 0 5px;
+}
+
+#custom-color-temperature {
+    color: #f2cdcd;
+    padding: 0 5px;
 }
 
 /* #network { */
@@ -210,17 +184,15 @@ label:focus {
 /* } */
 
 #pulseaudio.muted {
-    background-color: #90b1b1;
-    color: #2a5c45;
+    color: #a6adc8;
 }
 
 #wireplumber {
-    background-color: #fff0f5;
-    color: #000000;
+    color: #fab387;
 }
 
 #wireplumber.muted {
-    background-color: #f53c3c;
+    color: #f38ba8;
 }
 
 #custom-media {
@@ -259,7 +231,7 @@ label:focus {
 }
 
 #idle_inhibitor {
-    color: #2d3436;
+    color: #a6adc8;
 }
 
 #idle_inhibitor.activated {
@@ -268,20 +240,19 @@ label:focus {
 }
 
 #mpd {
-    background-color: #66cc99;
-    color: #2a5c45;
+    color: #a6e3a1;
 }
 
 #mpd.disconnected {
-    background-color: #f53c3c;
+    color: #f38ba8;
 }
 
 #mpd.stopped {
-    background-color: #90b1b1;
+    color: #90b1b1;
 }
 
 #mpd.paused {
-    background-color: #51a37a;
+    color: #a6adc8;
 }
 
 #language {
