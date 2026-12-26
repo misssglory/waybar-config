@@ -9,7 +9,7 @@
     //"modules-center": ["dwl/tags", "dwl/window"],
     "modules-left": [],
     "modules-center": [],
-    "modules-right": ["mpd", "idle_inhibitor", "pulseaudio", "network", "cpu", "memory", "temperature", "backlight", "keyboard-state", "battery", "battery#bat2", "clock#local", "clock#utc", "disk", "tray"],
+    "modules-right": ["mpd", "idle_inhibitor", "pulseaudio", "network", "cpu", "memory", "temperature", "backlight", "custom/color-temperature", "keyboard-state", "battery", "battery#bat2", "clock#local", "clock#utc", "disk", "tray"],
     // Modules configuration
     // "sway/workspaces": {
     //     "disable-scroll": true,
@@ -93,7 +93,7 @@
     "disk": {
         "interval": 30,
         "path": "/",
-        "format": "{free} 🖴", // Displays percentage free
+        "format": "{free} 󰋊", // Available space on persistent storage
         "tooltip-format": "{used} used out of {total} on {path} ({percentage_used}%)"
     },
     "tray": {
@@ -125,9 +125,10 @@
         "tooltip": false
     },
     "memory": {
-        // "format": "{}% "
         "interval": 3,
-        "format": "{avail:0.2f}G "
+        // Available RAM, then used/total swap (GiB).
+        "format": "{avail:0.1f}G 󰍛  {swapUsed:0.1f}/{swapTotal:0.1f}G 󰓡",
+        "tooltip-format": "RAM: {avail:0.2f} GiB available / {total:0.2f} GiB total\nRAM used: {used:0.2f} GiB ({percentage}%)\nSwap used: {swapUsed:0.2f} / {swapTotal:0.2f} GiB\nSwap available: {swapAvail:0.2f} GiB"
     },
     "temperature": {
         // "thermal-zone": 2,
@@ -139,25 +140,49 @@
     },
     "backlight": {
         // "device": "acpi_video1",
+        "scroll-step": 1,
         "format": "{percent}% {icon}",
         "format-icons": ["", "", "", "", "", "", "", "", ""]
     },
+    // Display color temperature, not the CPU temperature above.
+    // Shares the persistent wlsunset-temperature helper with Hyprland.
+    "custom/color-temperature": {
+        "exec": "wlsunset-temperature get",
+        "exec-if": "command -v wlsunset-temperature >/dev/null 2>&1",
+        "interval": 5,
+        "format": "{} K 󰖚",
+        "on-scroll-up": "wlsunset-temperature cooler",
+        "on-scroll-down": "wlsunset-temperature warmer",
+        "on-click-middle": "wlsunset-temperature reset",
+        "exec-on-event": true,
+        "smooth-scrolling-threshold": 1.0,
+        "tooltip-format": "Color temperature: {} K\nScroll up: +100 K (cooler)\nScroll down: -100 K (warmer)\nMiddle-click: reset to 6500 K"
+    },
+    // Nerd Fonts v3 Material Design battery glyphs: empty to full.
     "battery": {
         "states": {
-            // "good": 95,
             "warning": 30,
             "critical": 15
         },
         "format": "{capacity}% {icon}",
-        "format-charging": "{capacity}% ",
-        "format-plugged": "{capacity}% ",
+        "format-charging": "{capacity}% 󰂄",
+        "format-plugged": "{capacity}% 󰚥",
+        "format-full": "{capacity}% 󰁹",
         "format-alt": "{time} {icon}",
-        // "format-good": "", // An empty format will hide the module
-        // "format-full": "",
-        "format-icons": ["", "", "", "", ""]
+        "format-icons": ["󰂎","󰁺","󰁻","󰁼","󰁽","󰁾","󰁿","󰂀","󰂁","󰂂","󰁹"]
     },
     "battery#bat2": {
-        "bat": "BAT2"
+        "bat": "BAT2",
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{capacity}% {icon}",
+        "format-charging": "{capacity}% 󰂄",
+        "format-plugged": "{capacity}% 󰚥",
+        "format-full": "{capacity}% 󰁹",
+        "format-alt": "{time} {icon}",
+        "format-icons": ["󰂎","󰁺","󰁻","󰁼","󰁽","󰁾","󰁿","󰂀","󰂁","󰂂","󰁹"]
     },
     "network": {
         // "interface": "wlp2*", // (Optional) To force the use of this interface
@@ -169,11 +194,11 @@
         "format-alt": "{ifname}: {ipaddr}/{cidr}"
     },
     "pulseaudio": {
-        // "scroll-step": 1, // %, can be a float
-        "format": "{volume}% {icon} {format_source}",
-        "format-bluetooth": "{volume}% {icon} {format_source}",
-        "format-bluetooth-muted": " {icon} {format_source}",
-        "format-muted": " {format_source}",
+        "scroll-step": 1,
+        "format": "{volume}% {icon}   {format_source}",
+        "format-bluetooth": "{volume}% {icon}   {format_source}",
+        "format-bluetooth-muted": " {icon}   {format_source}",
+        "format-muted": "   {format_source}",
         "format-source": "{volume}% ",
         "format-source-muted": "",
         "format-icons": {
