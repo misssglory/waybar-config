@@ -1,5 +1,5 @@
 * {
-    /* Nerd Fonts v3 includes the Material Design battery and storage glyphs. */
+    /* Nerd Fonts v3 includes the Material Design battery and memory glyphs. */
     font-family: "JetBrainsMono Nerd Font", "JetBrainsMono Nerd Font Mono", "Symbols Nerd Font Mono", FontAwesome, Roboto, Helvetica, Arial, sans-serif;
     font-size: 18px;
 }
@@ -162,12 +162,21 @@ label:focus {
 
 #backlight {
     color: #90b1b1;
-    padding: 0 5px;
+    padding: 0 6px;
+    margin-right: 3px;
 }
 
 #custom-color-temperature {
     color: #f2cdcd;
-    padding: 0 5px;
+    padding: 0 6px;
+    margin-left: 3px;
+}
+
+/* Subtle hover feedback makes it clear which field owns the scroll gesture. */
+#backlight:hover,
+#custom-color-temperature:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: 3px;
 }
 
 /* #network { */
@@ -256,27 +265,28 @@ label:focus {
 }
 
 #language {
-    background: #00b093;
-    color: #740864;
+    background: transparent;
+    color: #94e2d5;
     padding: 0 5px;
-    margin: 0 5px;
     min-width: 16px;
 }
 
 #keyboard-state {
-    color: #97e1ad;
-    /* color: #000000; */
-    padding: 0 0px;
-    margin: 0 5px;
+    background: transparent;
+    color: #9399b2;
+    padding: 0;
+    margin: 0 3px;
     min-width: 16px;
 }
 
-#keyboard-state > label {
+#keyboard-state label.capslock {
     padding: 0 5px;
+    color: #9399b2;
 }
 
-#keyboard-state > label.locked {
-    background: rgba(0, 0, 0, 0.2);
+#keyboard-state label.capslock.locked {
+    color: #f5c2e7;
+    font-weight: bold;
 }
 
 #scratchpad {
